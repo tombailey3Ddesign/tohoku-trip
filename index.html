@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Japan Winter Trip – Tokyo + Tohoku (25 Jan – 2 Feb 2027)</title>
+<title>Japan Winter Trip – Tokyo + Tohoku (26 Jan – 2 Feb 2027)</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -14,7 +14,7 @@
     --border: #e4e3df;
     --day-1: #2a78d6; --day-2: #eb6834; --day-3: #1baf7a;
     --day-4: #eda100; --day-5: #e87ba4; --day-6: #008300;
-    --day-7: #6250d6; --day-8: #e34948; --day-9: #52514e;
+    --day-7: #6250d6; --day-8: #52514e;
     --warn: #b3261e;
   }
   html, body { margin: 0; height: 100%; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
@@ -56,23 +56,23 @@
 <div class="viz-root">
 <aside>
   <h1>Tokyo + Tohoku Winter Trip</h1>
-  <p class="sub">Mon 25 Jan – Tue 2 Feb 2027 · 2 people · 8 nights · Fly into and out of Tokyo (flights not booked yet). JR East Pass (5 consecutive days) used Days 2–6. The lines show the order of stops and don't follow the actual tracks.</p>
+  <p class="sub">Tue 26 Jan – Tue 2 Feb 2027 · 2 people · 7 nights · Fly into and out of Tokyo (flights not booked yet). JR East Pass (5 consecutive days) used Days 2–6. The lines show the order of stops and don't follow the actual tracks.</p>
   <div class="filters" id="filters"></div>
   <div id="days"></div>
 
   <h3>Budget for 2 people (approx., ~¥207 = £1)</h3>
   <table>
-    <tr><td>Tokyo hotel near Ueno × 4 nights</td><td>¥44–56k</td></tr>
+    <tr><td>Tokyo hotel near Ueno × 3 nights</td><td>¥33–42k</td></tr>
     <tr><td>Zao Onsen ryokan (dinner + breakfast)</td><td>¥30–45k</td></tr>
     <tr><td>Morioka × 2 nights (+ tax)</td><td>¥20–27k</td></tr>
-    <tr><td>Tsunagi Onsen ryokan (dinner + breakfast)</td><td>¥27–34k</td></tr>
+    <tr><td>Tsunagi Onsen ryokan (dinner + breakfast, Saturday rate)</td><td>¥30–40k</td></tr>
     <tr><td>JR East Pass × 2</td><td>¥70k</td></tr>
-    <tr><td>Airport trains, Tokyo metro, Tohoku buses</td><td>¥14–22k</td></tr>
-    <tr><td>Ropeway, Yamadera, Geibikei, baths, Tokyo sights</td><td>¥19–25k</td></tr>
-    <tr><td>Meals (2 ryokan dinners included)</td><td>¥65–85k</td></tr>
-    <tr class="total"><td>Total</td><td>£1,395–1,760</td></tr>
-    <tr><td>Per person</td><td>£700–880</td></tr>
-    <tr><td>Per person, mid-range picks</td><td>≈ £790</td></tr>
+    <tr><td>Airport trains, Tokyo metro, Tohoku buses</td><td>¥13–20k</td></tr>
+    <tr><td>Ropeway, Yamadera, Geibikei, baths, Tokyo sights</td><td>¥18–24k</td></tr>
+    <tr><td>Meals (2 ryokan dinners included)</td><td>¥58–76k</td></tr>
+    <tr class="total"><td>Total</td><td>£1,315–1,660</td></tr>
+    <tr><td>Per person</td><td>£655–830</td></tr>
+    <tr><td>Per person, mid-range picks</td><td>≈ £745</td></tr>
     <tr><td>+ optional skiing at Zao instead of the ropeway walk</td><td>+£38–45 pp</td></tr>
     <tr class="note"><td colspan="2">Limit is £800 pp. The cheaper end of the Tokyo hotel and Zao ryokan ranges keeps you under. Top-end picks everywhere, or skiing, would tip it over.</td></tr>
   </table>
@@ -82,7 +82,7 @@
     <div><span class="swatch bus"></span> Bus, ropeway or walk (dashed line)</div>
     <div><span class="swatch opt"></span> Alternative (dotted line)</div>
     <div><span class="pin stay" style="background:#52514e;width:18px;height:18px;font-size:10px">★</span> Overnight stay</div>
-    <div style="margin-top:8px">All photos were taken in winter (Dec–Feb) and come from Wikimedia Commons; click a pin to see the credit. Click a day to focus on it. Hover a line for its fare, or click a pin for details. Days 1 and 6–9 zoom in on Tokyo.</div>
+    <div style="margin-top:8px">All photos were taken in winter (Dec–Feb) and come from Wikimedia Commons; click a pin to see the credit. Click a day to focus on it. Hover a line for its fare, or click a pin for details. Days 1 and 6–8 zoom in on Tokyo.</div>
   </div>
 </aside>
 <div id="map"></div>
@@ -141,25 +141,25 @@ const SEG = [
   ['tsunagi','morioka',6,'bus','Bus back to Morioka · ~35 min · ~¥600 pp'],
   ['morioka','ueno',6,'rail','Hayabusa to Ueno · ~2h05 · pass (would be ~¥15,000 pp)'],
 
-  ['ueno','asakusa',7,'rail','Ginza Line · 5 min · ¥180 pp'],
-  ['asakusa','yanaka',7,'bus','Bus or ~35 min walk via Kappabashi'],
-  ['yanaka','ueno',7,'bus','Walk through Yanaka cemetery to Ueno Park · ~20 min'],
+  ['ueno','asakusa',6,'rail','Ginza Line · 5 min · ¥180 pp'],
+  ['asakusa','yanaka',6,'bus','Bus or ~35 min walk via Kappabashi'],
+  ['yanaka','ueno',6,'bus','Walk through Yanaka cemetery to Ueno Park · ~20 min'],
 
-  ['ueno','meiji',8,'rail','JR Yamanote Line to Harajuku · ~30 min · ¥210 pp'],
-  ['meiji','shibuya',8,'bus','Walk down Omotesandō / Cat Street · ~25 min'],
-  ['shibuya','tocho',8,'rail','Yamanote Line to Shinjuku · 7 min · ¥170 pp'],
-  ['tocho','ueno',8,'rail','Yamanote / Chūō Line back · ~25 min · ¥210 pp'],
+  ['ueno','meiji',7,'rail','JR Yamanote Line to Harajuku · ~30 min · ¥210 pp'],
+  ['meiji','shibuya',7,'bus','Walk down Omotesandō / Cat Street · ~25 min'],
+  ['shibuya','tocho',7,'rail','Yamanote Line to Shinjuku · 7 min · ¥170 pp'],
+  ['tocho','ueno',7,'rail','Yamanote / Chūō Line back · ~25 min · ¥210 pp'],
 
-  ['ueno','haneda',9,'rail','JR + Keikyu to Haneda · ~45 min · ~¥700 pp'],
-  ['ueno','narita',9,'opt','Or Keisei Skyliner to Narita · 41 min · ¥2,580 pp'],
+  ['ueno','haneda',8,'rail','JR + Keikyu to Haneda · ~45 min · ~¥700 pp'],
+  ['ueno','narita',8,'opt','Or Keisei Skyliner to Narita · 41 min · ¥2,580 pp'],
 ];
 
 // [point, day or [days], isStay, popup]
 const PINS = [
-  ['haneda',[1,9],false,'<b>Haneda (or Narita)</b><br>Not booked yet. Haneda is closer and cheaper to reach from Ueno. Aim to land by mid-afternoon on 25 Jan.'],
-  ['narita',[1,9],false,'<b>Narita</b><br>Fine too. Keisei Skyliner runs straight to Ueno in 41 min.'],
-  ['ueno',[1,6,7,8],true,'<b>Tokyo hotel near Ueno – Nights 1, 6, 7 & 8</b><br>e.g. APA or Toyoko Inn near Ueno / Inarichō · ~¥11–14k a night for 2<br>Book the same hotel both times and ask them to hold your big bags while you\'re up north. Then you only carry small bags to the ryokans.<br>Ueno has direct Shinkansen to Yamagata and Morioka, plus the Skyliner to Narita.'],
-  ['zaoTop',2,false,'<b>Zao Snow Monsters</b><br>Ropeway ¥4,400 pp (day) · ¥4,600 night light-up on selected nights (check 26 Jan)<br>Top can close in high wind.'],
+  ['haneda',[1,8],false,'<b>Haneda (or Narita)</b><br>Not booked yet. Haneda is closer and cheaper to reach from Ueno. Aim to land by mid-afternoon on 26 Jan.'],
+  ['narita',[1,8],false,'<b>Narita</b><br>Fine too. Keisei Skyliner runs straight to Ueno in 41 min.'],
+  ['ueno',[1,6,7],true,'<b>Tokyo hotel near Ueno – Nights 1, 6 & 7</b><br>e.g. APA or Toyoko Inn near Ueno / Inarichō · ~¥11–14k a night for 2<br>Book the same hotel both times and ask them to hold your big bags while you\'re up north. Then you only carry small bags to the ryokans.<br>Ueno has direct Shinkansen to Yamagata and Morioka, plus the Skyliner to Narita.'],
+  ['zaoTop',2,false,'<b>Zao Snow Monsters</b><br>Ropeway ¥4,400 pp (day) · ¥4,600 night light-up on selected nights (check 27 Jan)<br>Top can close in high wind.'],
   ['zaoBus',2,true,'<b>Zao Onsen ryokan – Night 2</b><br>~¥30–45k for 2 with dinner and breakfast<br>Milky sulphur baths. Public baths ~¥300.<br><b>Day 2 option:</b> ski instead of walking (4-hour pass ¥6,600 pp + rental ~¥5–6k pp).'],
   ['yamadera',3,false,'<b>Yamadera</b><br>1,015 steps · ¥500 pp · arrive ~10:15, done by ~12:30<br>Winter last entry ~15:00–16:00 · bring ice cleats'],
   ['sendai',3,false,'<b>Sendai Station – lunch stop</b><br>Gyūtan (beef tongue) on Gyūtan-dōri inside the station, e.g. Rikyu · ~¥2,500–3,000 pp<br>Then Hayabusa to Morioka (~40 min).'],
@@ -167,11 +167,11 @@ const PINS = [
   ['geibikei',4,false,'<b>Geibikei kotatsu boat</b><br>¥2,000 pp · ~90 min · boats hourly 10:00–15:00<br>Hotpot add-on: book the day before<br>Back in Morioka by ~14:00 → free afternoon (castle ruins park, Nakatsu River, cafés)'],
   ['kakunodate',5,false,'<b>Kakunodate</b><br>Samurai district (Bukeyashiki) in snow<br>Lunch: hinai-jidori oyakodon ~¥1,600 pp'],
   ['tsunagi',5,true,'<b>Tsunagi Onsen ryokan – Night 5</b><br>e.g. Aishinkan (from ~¥14,300 pp) or Seionsou (from ~¥13,200 pp). Shikitei is the splurge (~¥28,600+ pp) and would push you over budget.<br>~¥27–34k for 2 with meals · lakeside baths'],
-  ['asakusa',7,false,'<b>Asakusa – Sensō-ji</b><br>Free · go early (before 9:00) to beat the crowds<br>Nakamise snacks, Sumida River walk, Tokyo Skytree view from the bridge'],
-  ['yanaka',7,false,'<b>Yanaka</b><br>Old-Tokyo streets, temples and the Yanaka Ginza shopping street · free<br>Walk on to Ueno Park and the Ameyoko market for dinner.'],
-  ['meiji',8,false,'<b>Meiji Jingū + Harajuku</b><br>Forest shrine · free · then Takeshita-dōri and Omotesandō'],
-  ['shibuya',8,false,'<b>Shibuya</b><br>The crossing, Hachikō, Shibuya Sky (~¥2,500 pp, optional; the free option is the Shibuya Station walkways)'],
-  ['tocho',8,false,'<b>Shinjuku – Tokyo Metropolitan Government Building</b><br>Free observatory, 45th floor · go for sunset (~17:00) · check which deck is open<br>Dinner in Omoide Yokochō.'],
+  ['asakusa',6,false,'<b>Asakusa – Sensō-ji</b><br>Free · busy in the afternoon but lovely at dusk when the lanterns light up<br>Nakamise snacks, Sumida River walk, Tokyo Skytree view from the bridge'],
+  ['yanaka',6,false,'<b>Yanaka</b><br>Old-Tokyo streets, temples and the Yanaka Ginza shopping street · free<br>Walk on to Ueno Park and the Ameyoko market for dinner.'],
+  ['meiji',7,false,'<b>Meiji Jingū + Harajuku</b><br>Forest shrine · free · then Takeshita-dōri and Omotesandō'],
+  ['shibuya',7,false,'<b>Shibuya</b><br>The crossing, Hachikō, Shibuya Sky (~¥2,500 pp, optional; the free option is the Shibuya Station walkways)'],
+  ['tocho',7,false,'<b>Shinjuku – Tokyo Metropolitan Government Building</b><br>Free observatory, 45th floor · go for sunset (~17:00) · check which deck is open<br>Dinner in Omoide Yokochō.'],
 ];
 
 const PHOTOS = {
@@ -231,7 +231,7 @@ const PHOTOS = {
   "page": "https://commons.wikimedia.org/wiki/File:Zao_panorama.jpg"
  }
 };
-const DAY_PHOTO = {"2": "zaoTop", "3": "yamadera", "5": "kakunodate", "6": "tsunagi", "7": "asakusa", "8": "shibuya"};
+const DAY_PHOTO = {"2": "zaoTop", "3": "yamadera", "5": "kakunodate", "6": "asakusa", "7": "shibuya"};
 const photoHtml = k => PHOTOS[k] ? `<img src="${PHOTOS[k].src}" alt="" style="width:100%;border-radius:4px;display:block;margin:2px 0 4px"><div style="font-size:10.5px;color:#52514e;margin-bottom:6px">Winter photo: <a href="${PHOTOS[k].page}" target="_blank" rel="noopener">${PHOTOS[k].credit}</a> (Wikimedia Commons)</div>` : '';
 
 const map = L.map('map', { zoomSnap: 0.25 });
@@ -243,7 +243,7 @@ const gsi = L.tileLayer('https://cyberjapandata.gsi.go.jp/xyz/std/{z}/{x}/{y}.pn
 });
 L.control.layers({ 'English map (Esri)': esri, 'Japanese map (GSI)': gsi }, null, { position: 'topright' }).addTo(map);
 
-const DAY_NUMS = [1,2,3,4,5,6,7,8,9];
+const DAY_NUMS = [1,2,3,4,5,6,7,8];
 const layers = Object.fromEntries(DAY_NUMS.map(d => [d, []]));
 
 SEG.forEach(([a,b,d,mode,label]) => {
@@ -278,15 +278,14 @@ const allBounds = L.latLngBounds(Object.values(P).map(p => [p[0], p[1]]));
 map.fitBounds(allBounds, { padding: [30,30] });
 
 const DAYS = [
-  [1,'Mon 25 · Land in Tokyo','Land in Tokyo, train to the hotel near Ueno. Easy evening: Ameyoko market, ramen, and pick up kairo hand warmers and ice cleats for the north.','Tokyo, near Ueno (business hotel)'],
-  [2,'Tue 26 · Zao Snow Monsters','Pass day 1. Early Tsubasa from Ueno straight to Yamagata, then the bus up to Zao by about midday. Ropeway to the snow monsters, or ski them with a 4-hour pass. Onsen soak, and the night light-up if it runs that night.','Zao Onsen ryokan (dinner + breakfast)'],
-  [3,'Wed 27 · Yamadera → Sendai → Morioka','Bus down after breakfast and climb Yamadera mid-morning. Gyūtan lunch inside Sendai Station, then Hayabusa north. In Morioka by about 16:00.','Morioka (business hotel)'],
-  [4,'Thu 28 · Geibikei Gorge','Morning kotatsu boat. Back in Morioka by about 14:00 for a free afternoon: castle ruins park, the riverside, cafés, jajamen.','Morioka (business hotel)'],
-  [5,'Fri 29 · Kakunodate → Tsunagi','Unhurried day in the Kakunodate samurai district. Back to Morioka mid-afternoon, then bus to Tsunagi for an early check-in and a long soak.','Tsunagi Onsen ryokan (dinner + breakfast)'],
-  [6,'Sat 30 · Back to Tokyo','Pass day 5. Morning soak, bus to Morioka, Hayabusa to Ueno (~2h05), arriving around 12:30. Collect your bags and have a slow afternoon in Ueno Park.','Tokyo, near Ueno (same hotel)'],
-  [7,'Sun 31 · Old Tokyo','Sensō-ji in Asakusa early, then a stroll along the Sumida River and over to Yanaka\'s old streets. Ameyoko for dinner. Almost all free.','Tokyo, near Ueno'],
-  [8,'Mon 1 Feb · West Tokyo','Meiji Jingū forest shrine, Harajuku and Omotesandō, then the Shibuya crossing. Sunset from the free Tokyo Government observatory, then dinner in Omoide Yokochō.','Tokyo, near Ueno'],
-  [9,'Tue 2 Feb · Depart Tokyo','Train to Haneda (~45 min) or Narita (41 min by Skyliner). Any flight time works.','—'],
+  [1,'Tue 26 · Land in Tokyo','Land in Tokyo, train to the hotel near Ueno. Easy evening: Ameyoko market, ramen, and pick up kairo hand warmers and ice cleats for the north.','Tokyo, near Ueno (business hotel)'],
+  [2,'Wed 27 · Zao Snow Monsters','Pass day 1. Early Tsubasa from Ueno straight to Yamagata, then the bus up to Zao by about midday. Ropeway to the snow monsters, or ski them with a 4-hour pass. Onsen soak, and the night light-up if it runs that night.','Zao Onsen ryokan (dinner + breakfast)'],
+  [3,'Thu 28 · Yamadera → Sendai → Morioka','Bus down after breakfast and climb Yamadera mid-morning. Gyūtan lunch inside Sendai Station, then Hayabusa north. In Morioka by about 16:00.','Morioka (business hotel)'],
+  [4,'Fri 29 · Geibikei Gorge','Morning kotatsu boat. Back in Morioka by about 14:00 for a free afternoon: castle ruins park, the riverside, cafés, jajamen.','Morioka (business hotel)'],
+  [5,'Sat 30 · Kakunodate → Tsunagi','Unhurried day in the Kakunodate samurai district. Back to Morioka mid-afternoon, then bus to Tsunagi for an early check-in and a long soak.','Tsunagi Onsen ryokan (dinner + breakfast)','Saturday night: ryokans usually charge a bit more (already in the budget).'],
+  [6,'Sun 31 · Back to Tokyo + Old Tokyo','Pass day 5. Morning soak, bus to Morioka, Hayabusa to Ueno (~2h05), arriving around 12:30. Drop bags, then Sensō-ji in Asakusa, a walk to Yanaka\'s old streets, and Ameyoko for dinner.','Tokyo, near Ueno (same hotel)'],
+  [7,'Mon 1 Feb · West Tokyo','Meiji Jingū forest shrine, Harajuku and Omotesandō, then the Shibuya crossing. Sunset from the free Tokyo Government observatory, then dinner in Omoide Yokochō.','Tokyo, near Ueno'],
+  [8,'Tue 2 Feb · Depart Tokyo','Train to Haneda (~45 min) or Narita (41 min by Skyliner). Any flight time works.','—'],
 ];
 const daysEl = document.getElementById('days');
 DAYS.forEach(([d,t,desc,stay,warn]) => {
