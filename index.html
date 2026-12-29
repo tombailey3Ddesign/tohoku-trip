@@ -46,6 +46,7 @@
          display: flex; align-items: center; justify-content: center; border: 2px solid #fcfcfb; box-shadow: 0 1px 3px rgba(0,0,0,.35); }
   .pin.stay { border-radius: 4px; width: 26px; height: 26px; font-size: 14px; }
   tr.note td { font-size: 11.5px; color: var(--text-secondary); text-align: left; white-space: normal; padding-top: 6px; }
+  .day img { width: 100%; height: 120px; object-fit: cover; border-radius: 4px; margin: 4px 0 2px; display: block; }
   .leaflet-tooltip.seg { font-size: 12px; }
   .leaflet-popup-content { font-size: 13px; line-height: 1.45; }
   .leaflet-popup-content b { font-size: 14px; }
@@ -81,7 +82,7 @@
     <div><span class="swatch bus"></span> Bus, ropeway or walk (dashed line)</div>
     <div><span class="swatch opt"></span> Alternative (dotted line)</div>
     <div><span class="pin stay" style="background:#52514e;width:18px;height:18px;font-size:10px">★</span> Overnight stay</div>
-    <div style="margin-top:8px">Click a day to focus on it. Hover a line for its fare, or click a pin for details. Days 1 and 6–9 zoom in on Tokyo.</div>
+    <div style="margin-top:8px">All photos were taken in winter (Dec–Feb) and come from Wikimedia Commons; click a pin to see the credit. Click a day to focus on it. Hover a line for its fare, or click a pin for details. Days 1 and 6–9 zoom in on Tokyo.</div>
   </div>
 </aside>
 <div id="map"></div>
@@ -173,6 +174,66 @@ const PINS = [
   ['tocho',8,false,'<b>Shinjuku – Tokyo Metropolitan Government Building</b><br>Free observatory, 45th floor · go for sunset (~17:00) · check which deck is open<br>Dinner in Omoide Yokochō.'],
 ];
 
+const PHOTOS = {
+ "sendai": {
+  "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/eb/JR%E4%BB%99%E5%8F%B0%E9%A7%8520210213-IMG_1244.jpg/500px-JR%E4%BB%99%E5%8F%B0%E9%A7%8520210213-IMG_1244.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "くろふね · CC BY 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:JR%E4%BB%99%E5%8F%B0%E9%A7%8520210213-IMG_1244.jpg"
+ },
+ "yamadera": {
+  "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ef/%E5%B1%B1%E5%AF%BA%E9%A7%85_-_panoramio.jpg/500px-%E5%B1%B1%E5%AF%BA%E9%A7%85_-_panoramio.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "alonfloc · CC BY 3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:%E5%B1%B1%E5%AF%BA%E9%A7%85_-_panoramio.jpg"
+ },
+ "tsunagi": {
+  "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3d/Tsunagi_Ohashi_Bridge_and_Mt.Iwate_in_snow_season.jpg/500px-Tsunagi_Ohashi_Bridge_and_Mt.Iwate_in_snow_season.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "掬茶 · CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Tsunagi_Ohashi_Bridge_and_Mt.Iwate_in_snow_season.jpg"
+ },
+ "kakunodate": {
+  "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6f/Bukeyashiki_Street_in_Kakunodate_20120108a.jpg/500px-Bukeyashiki_Street_in_Kakunodate_20120108a.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "掬茶 · CC BY-SA 3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Bukeyashiki_Street_in_Kakunodate_20120108a.jpg"
+ },
+ "asakusa": {
+  "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f2/Kaminarimon_%28outer_gate%29%2C_Sensoji_Temple%2C_Akakusa%2C_Tokyo.jpg/500px-Kaminarimon_%28outer_gate%29%2C_Sensoji_Temple%2C_Akakusa%2C_Tokyo.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Daderot · Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:Kaminarimon_(outer_gate),_Sensoji_Temple,_Akakusa,_Tokyo.jpg"
+ },
+ "meiji": {
+  "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ab/Ice_sculpture_%40_Meiji_Jingu_Shrine_%40_Yoyogi_%2811931087583%29.jpg/500px-Ice_sculpture_%40_Meiji_Jingu_Shrine_%40_Yoyogi_%2811931087583%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Guilhem Vellut from Annecy, France · CC BY 2.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Ice_sculpture_@_Meiji_Jingu_Shrine_@_Yoyogi_(11931087583).jpg"
+ },
+ "shibuya": {
+  "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/22/%E6%B8%8B%E8%B0%B7%E3%82%B9%E3%82%AF%E3%83%A9%E3%83%B3%E3%83%96%E3%83%AB%E4%BA%A4%E5%B7%AE%E7%82%B9_2026%E5%B9%B41%E6%9C%8810%E6%97%A5%E3%81%AE%E6%B8%8B%E8%B0%B7_202601101940_IMG_2426.jpg/500px-%E6%B8%8B%E8%B0%B7%E3%82%B9%E3%82%AF%E3%83%A9%E3%83%B3%E3%83%96%E3%83%AB%E4%BA%A4%E5%B7%AE%E7%82%B9_2026%E5%B9%B41%E6%9C%8810%E6%97%A5%E3%81%AE%E6%B8%8B%E8%B0%B7_202601101940_IMG_2426.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "ウィ貴公子 · CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:%E6%B8%8B%E8%B0%B7%E3%82%B9%E3%82%AF%E3%83%A9%E3%83%B3%E3%83%96%E3%83%AB%E4%BA%A4%E5%B7%AE%E7%82%B9_2026%E5%B9%B41%E6%9C%8810%E6%97%A5%E3%81%AE%E6%B8%8B%E8%B0%B7_202601101940_IMG_2426.jpg"
+ },
+ "tocho": {
+  "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/51/Tokyo_Business_District_Sunset_%28176055585%29.jpeg/500px-Tokyo_Business_District_Sunset_%28176055585%29.jpeg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Mathew Schwartz · CC BY 3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Tokyo_Business_District_Sunset_(176055585).jpeg"
+ },
+ "yanaka": {
+  "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f1/Yanaka_Ginza.JPG/500px-Yanaka_Ginza.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "(WT-en) Jpatokal at English Wikivoyage · CC BY-SA 3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Yanaka_Ginza.JPG"
+ },
+ "zaoTop": {
+  "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b8/Mt._Zao_snow_monsters_%2851843220026%29.jpg/500px-Mt._Zao_snow_monsters_%2851843220026%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Raita Futo from Tokyo, Japan · CC BY 2.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Mt._Zao_snow_monsters_(51843220026).jpg"
+ },
+ "zaoBus": {
+  "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/00/Zao_panorama.jpg/500px-Zao_panorama.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "credit": "Ymblanter · CC BY-SA 3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Zao_panorama.jpg"
+ }
+};
+const DAY_PHOTO = {"2": "zaoTop", "3": "yamadera", "5": "kakunodate", "6": "tsunagi", "7": "asakusa", "8": "shibuya"};
+const photoHtml = k => PHOTOS[k] ? `<img src="${PHOTOS[k].src}" alt="" style="width:100%;border-radius:4px;display:block;margin:2px 0 4px"><div style="font-size:10.5px;color:#52514e;margin-bottom:6px">Winter photo: <a href="${PHOTOS[k].page}" target="_blank" rel="noopener">${PHOTOS[k].credit}</a> (Wikimedia Commons)</div>` : '';
+
 const map = L.map('map', { zoomSnap: 0.25 });
 const esri = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
   maxZoom: 18, attribution: 'Tiles &copy; Esri'
@@ -208,7 +269,7 @@ PINS.forEach(([k,days,stay,html]) => {
     html: `<div class="pin ${stay?'stay':''}" style="background:${C(days[0])}">${stay?'★':days[0]}</div>`,
     iconSize: stay ? [26,26] : [22,22], iconAnchor: stay ? [13,13] : [11,11]
   });
-  const m = L.marker(P[k], { icon }).addTo(map).bindPopup(html);
+  const m = L.marker(P[k], { icon }).addTo(map).bindPopup(photoHtml(k) + html, { maxWidth: 300, minWidth: 260 });
   m.bindTooltip(P[k][2], { direction: 'top', offset: [0,-12] });
   days.forEach(d => layers[d].push(m));
 });
@@ -231,7 +292,7 @@ const daysEl = document.getElementById('days');
 DAYS.forEach(([d,t,desc,stay,warn]) => {
   const el = document.createElement('div');
   el.className = 'day'; el.style.borderColor = C(d);
-  el.innerHTML = `<h2>Day ${d} · ${t}</h2><p>${desc}</p><p class="stay">★ ${stay}</p>${warn?`<p class="warn">⚠ ${warn}</p>`:''}`;
+  el.innerHTML = `<h2>Day ${d} · ${t}</h2>${DAY_PHOTO[d] ? `<img src="${PHOTOS[DAY_PHOTO[d]].src}" alt="" title="Winter photo: ${PHOTOS[DAY_PHOTO[d]].credit}">` : ''}<p>${desc}</p><p class="stay">★ ${stay}</p>${warn?`<p class="warn">⚠ ${warn}</p>`:''}`;
   el.onclick = () => focusDay(d);
   daysEl.appendChild(el);
 });
