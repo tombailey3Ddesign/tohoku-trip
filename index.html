@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Tohoku Winter Trip – Streamlined Route (25–30 Jan 2027)</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<style>
+  .viz-root {
+    --surface-1: #fcfcfb;
+    --text-primary: #0b0b0b;
+    --text-secondary: #52514e;
+    --border: #e4e3df;
+    --day-1: #2a78d6; --day-2: #eb6834; --day-3: #1baf7a;
+    --day-4: #eda100; --day-5: #e87ba4; --day-6: #008300;
+    --warn: #b3261e;
+  }
+  html, body { margin: 0; height: 100%; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+  .viz-root { display: flex; height: 100vh; background: var(--surface-1); color: var(--text-primary); }
+  #map { flex: 1; }
+  aside { width: 370px; overflow-y: auto; border-right: 1px solid var(--border); padding: 16px 18px; box-sizing: border-box; }
+  h1 { font-size: 18px; margin: 0 0 4px; }
+  h3 { font-size: 13px; margin: 14px 0 6px; }
+  .sub { color: var(--text-secondary); font-size: 13px; margin: 0 0 12px; line-height: 1.4; }
+  .filters { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+  .filters button { font: inherit; font-size: 12px; padding: 4px 10px; border: 1px solid var(--border); border-radius: 999px; background: #fff; cursor: pointer; color: var(--text-primary); }
+  .filters button.active { background: var(--text-primary); color: #fff; border-color: var(--text-primary); }
+  .day { border-left: 4px solid; padding: 6px 0 6px 10px; margin-bottom: 12px; cursor: pointer; border-radius: 2px; }
+  .day:hover { background: #f3f2ee; }
+  .day h2 { font-size: 14px; margin: 0 0 2px; }
+  .day p { font-size: 12.5px; margin: 2px 0; color: var(--text-secondary); line-height: 1.4; }
+  .day .stay { color: var(--text-primary); font-weight: 600; }
+  .day .warn { color: var(--warn); }
+  table { border-collapse: collapse; width: 100%; font-size: 12px; }
+  td { padding: 3px 0; border-bottom: 1px solid var(--border); color: var(--text-secondary); }
+  td:last-child { text-align: right; color: var(--text-primary); white-space: nowrap; }
+  tr.total td { font-weight: 700; color: var(--text-primary); border-bottom: none; }
+  .legend { font-size: 12px; color: var(--text-secondary); border-top: 1px solid var(--border); padding-top: 10px; margin-top: 12px; }
+  .legend div { display: flex; align-items: center; gap: 8px; margin: 4px 0; }
+  .swatch { width: 28px; height: 0; border-top: 3px solid var(--text-secondary); }
+  .swatch.bus { border-top-style: dashed; }
+  .swatch.opt { border-top-style: dotted; border-top-color: #9a9994; }
+  .pin { width: 22px; height: 22px; border-radius: 50%; color: #fff; font-size: 11px; font-weight: 700;
+         display: flex; align-items: center; justify-content: center; border: 2px solid #fcfcfb; box-shadow: 0 1px 3px rgba(0,0,0,.35); }
+  .pin.stay { border-radius: 4px; width: 26px; height: 26px; font-size: 14px; }
+  .leaflet-tooltip.seg { font-size: 12px; }
+  .leaflet-popup-content { font-size: 13px; line-height: 1.45; }
+  .leaflet-popup-content b { font-size: 14px; }
+</style>
+</head>
+<body>
+<div class="viz-root">
+<aside>
+  <h1>Tohoku Winter Route (One Activity a Day)</h1>
+  <p class="sub">Mon 25 – Sat 30 Jan 2027 · 2 people · Arrive Sendai, fly home from Tokyo. JR East Pass (5 consecutive days) used Days 2–6. The lines show the order of stops and don't follow the actual tracks.</p>
+  <div class="filters" id="filters"></div>
+  <div id="days"></div>
+
+  <h3>Budget for 2 people (approx.)</h3>
+  <table>
+    <tr><td>Accommodation (Sendai 1, Zao ryokan, Morioka 2, Tsunagi ryokan)</td><td>¥95–125k</td></tr>
+    <tr><td>JR East Pass × 2</td><td>¥70k</td></tr>
+    <tr><td>Local buses and airport train</td><td>~¥8k</td></tr>
+    <tr><td>Ropeway, Yamadera, Geibikei, baths</td><td>~¥14k</td></tr>
+    <tr><td>Meals (2 ryokan dinners included)</td><td>¥30–40k</td></tr>
+    <tr class="total"><td>Total</td><td>£1,050–1,240</td></tr>
+    <tr><td>Per person</td><td>£525–620</td></tr>
+    <tr><td>+ optional skiing at Zao instead of the ropeway walk (2 people)</td><td>+£75–90</td></tr>
+  </table>
+
+  <div class="legend">
+    <div><span class="swatch"></span> Train (solid line)</div>
+    <div><span class="swatch bus"></span> Bus, ropeway or walk (dashed line)</div>
+    <div><span class="swatch opt"></span> Optional (dotted line)</div>
+    <div><span class="pin stay" style="background:#52514e;width:18px;height:18px;font-size:10px">★</span> Overnight stay</div>
+    <div style="margin-top:8px">Click a day to focus on it. Hover a line for its fare, or click a pin for details. Day 6 zooms out to Tokyo.</div>
+  </div>
+</aside>
+<div id="map"></div>
+</div>
+
+<script>
+const css = getComputedStyle(document.querySelector('.viz-root'));
+const C = d => css.getPropertyValue('--day-' + d).trim();
+
+const P = {
+  sdjAir:    [38.1397, 140.9170, "Sendai Airport"],
+  sendai:    [38.2601, 140.8824, "Sendai Station"],
+  yamadera:  [38.3125, 140.4378, "Yamadera (Risshakuji)"],
+  yamagata:  [38.2489, 140.3277, "Yamagata Station"],
+  zaoBus:    [38.1667, 140.3967, "Zao Onsen"],
+  zaoTop:    [38.1500, 140.4310, "Zao Ropeway – Jizo Sancho (1,661m)"],
+  morioka:   [39.7016, 141.1365, "Morioka Station"],
+  ichinoseki:[38.9265, 141.1375, "Ichinoseki Station"],
+  geibikei:  [38.9890, 141.2520, "Geibikei Gorge"],
+  tazawako:  [39.7000, 140.7240, "Tazawako Station"],
+  kakunodate:[39.5925, 140.5683, "Kakunodate"],
+  tsunagi:   [39.6935, 141.0230, "Tsunagi Onsen"],
+  tokyo:     [35.6812, 139.7671, "Tokyo Station"],
+  haneda:    [35.5494, 139.7798, "Haneda Airport (or Narita)"],
+};
+
+// [from, to, day, mode, label]  mode: rail | bus | opt
+const SEG = [
+  ['sdjAir','sendai',1,'rail','Sendai Airport Access Line · 25 min · ¥660 pp (pass not active yet)'],
+
+  ['sendai','yamagata',2,'rail','JR Senzan Line · ~1h15 · pass'],
+  ['yamagata','zaoBus',2,'bus','Yamako bus · ~40 min · ~¥1,000 pp'],
+  ['zaoBus','zaoTop',2,'bus','Zao Ropeway (2 stages) · ¥4,400 pp return (day) / ¥4,600 night light-up · or ski it'],
+
+  ['zaoBus','yamagata',3,'bus','Morning bus down · ~40 min · ~¥1,000 pp'],
+  ['yamagata','yamadera',3,'rail','JR Senzan Line · ~20 min · pass'],
+  ['yamadera','sendai',3,'rail','Senzan Line · ~55 min · pass'],
+  ['sendai','morioka',3,'rail','Tohoku Shinkansen (Hayabusa) · ~40 min · pass'],
+
+  ['morioka','ichinoseki',4,'rail','Tohoku Shinkansen · ~40 min · pass'],
+  ['ichinoseki','geibikei',4,'rail','JR Ofunato Line · ~30 min · pass'],
+  ['geibikei','ichinoseki',4,'rail','Ofunato Line back · pass'],
+  ['ichinoseki','morioka',4,'rail','Shinkansen back to Morioka by early afternoon · pass'],
+
+  ['morioka','tazawako',5,'rail','Komachi (Akita Shinkansen) · pass'],
+  ['tazawako','kakunodate',5,'rail','Komachi · ~50 min total from Morioka · pass'],
+  ['kakunodate','morioka',5,'rail','Komachi back to Morioka · ~50 min · pass'],
+  ['morioka','tsunagi',5,'bus','Iwateken Kotsu bus · ~35 min · ~¥600 pp (or Hotel Shion shuttle ¥500)'],
+
+  ['tsunagi','morioka',6,'bus','Bus back to Morioka · ~35 min · ~¥600 pp'],
+  ['morioka','tokyo',6,'rail','Hayabusa to Tokyo · 2h10 · pass (would be ¥15,450 pp)'],
+  ['tokyo','haneda',6,'rail','JR + Tokyo Monorail to Haneda, or Narita Express to Narita · pass'],
+];
+
+const PINS = [
+  ['sdjAir',1,false,'<b>Sendai Airport</b><br>Arrive Day 1. Airport line ¥660 pp.'],
+  ['sendai',1,true,'<b>Sendai – Night 1</b><br>KOKO HOTEL Sendai Ekimae South or Toyoko Inn · ~¥10–14k<br>Dinner: Rikyu gyūtan (beef tongue) on Gyūtan-dori, ~¥2,500–3,000 pp'],
+  ['yamadera',3,false,'<b>Yamadera</b><br>1,015 steps · ¥500 pp · arrive ~10:00, done by lunch<br>Winter last entry ~15:00–16:00 · bring ice cleats'],
+  ['zaoTop',2,false,'<b>Zao Snow Monsters</b><br>Ropeway ¥4,400 pp (day) · ¥4,600 night light-up on selected nights (check 26 Jan)<br>Top can close in high wind.'],
+  ['zaoBus',2,true,'<b>Zao Onsen ryokan – Night 2</b><br>~¥30–50k for 2 with dinner and breakfast<br>Milky sulphur baths. Public baths ~¥300.<br><b>Day 2 option:</b> ski instead of walking (4-hour pass ¥6,600 pp + rental ~¥5–6k pp).'],
+  ['morioka',3,true,'<b>Morioka – Nights 3 & 4</b><br>Hotel Ace Morioka or Global View · ~¥9.5–13k<br>+ ¥200 pp/night Morioka accommodation tax<br>Eat: jajamen (Pairon), reimen (Pyonpyonsha), wanko soba'],
+  ['geibikei',4,false,'<b>Geibikei kotatsu boat</b><br>¥2,000 pp · ~90 min · boats hourly 10:00–15:00<br>Hotpot add-on: book the day before<br>Back in Morioka by ~14:00 → free afternoon (castle ruins park, Nakatsu River, cafés)'],
+  ['kakunodate',5,false,'<b>Kakunodate</b><br>Samurai district (Bukeyashiki) in snow<br>Lunch: hinai-jidori oyakodon ~¥1,600 pp'],
+  ['tsunagi',5,true,'<b>Tsunagi Onsen ryokan – Night 5</b><br>e.g. Aishinkan (from ~¥14,300 pp) or Seionsou (from ~¥13,200 pp). Shikitei is the splurge (~¥28,600+ pp).<br>~¥30–40k for 2 with meals · lakeside baths · no remote shuttles<br>Tip: leave big bags in a Morioka station locker on Day 5 morning, or take them along.'],
+  ['tokyo',6,false,'<b>Tokyo</b><br>Ekiben for the train · on to the airport'],
+  ['haneda',6,false,'<b>Fly home</b><br>Arrive Tokyo around 12:30 → afternoon or evening flight works.'],
+];
+
+const map = L.map('map', { zoomSnap: 0.25 });
+const esri = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
+  maxZoom: 18, attribution: 'Tiles &copy; Esri'
+}).addTo(map);
+const gsi = L.tileLayer('https://cyberjapandata.gsi.go.jp/xyz/std/{z}/{x}/{y}.png', {
+  maxZoom: 18, attribution: '&copy; GSI Japan'
+});
+L.control.layers({ 'English map (Esri)': esri, 'Japanese map (GSI)': gsi }, null, { position: 'topright' }).addTo(map);
+
+const layers = {1:[],2:[],3:[],4:[],5:[],6:[]};
+
+SEG.forEach(([a,b,d,mode,label]) => {
+  const A = P[a], B = P[b];
+  const dx = B[1]-A[1], dy = B[0]-A[0], len = Math.hypot(dx,dy) || 1;
+  const off = (d - 3.5) * 0.004;
+  const ox = -dy/len*off, oy = dx/len*off;
+  const line = L.polyline([[A[0]+oy, A[1]+ox],[B[0]+oy, B[1]+ox]], {
+    color: mode === 'opt' ? '#9a9994' : C(d),
+    weight: mode === 'opt' ? 2.5 : 3,
+    dashArray: mode === 'bus' ? '6 6' : mode === 'opt' ? '2 6' : null,
+    opacity: 0.95
+  }).addTo(map);
+  const hit = L.polyline(line.getLatLngs(), { weight: 16, opacity: 0 }).addTo(map);
+  hit.bindTooltip(`<b>Day ${d}</b> · ${P[a][2]} → ${P[b][2]}<br>${label}`, { sticky: true, className: 'seg' });
+  layers[d].push(line, hit);
+});
+
+PINS.forEach(([k,d,stay,html]) => {
+  const icon = L.divIcon({
+    className: '',
+    html: `<div class="pin ${stay?'stay':''}" style="background:${C(d)}">${stay?'★':d}</div>`,
+    iconSize: stay ? [26,26] : [22,22], iconAnchor: stay ? [13,13] : [11,11]
+  });
+  const m = L.marker(P[k], { icon }).addTo(map).bindPopup(html);
+  m.bindTooltip(P[k][2], { direction: 'top', offset: [0,-12] });
+  layers[d].push(m);
+});
+
+// Default view: Tohoku only (Tokyo shown when Day 6 / All is focused via button)
+const tohokuBounds = L.latLngBounds(Object.entries(P).filter(([k]) => !['tokyo','haneda'].includes(k)).map(([,p]) => [p[0], p[1]]));
+map.fitBounds(tohokuBounds, { padding: [30,30] });
+
+const DAYS = [
+  [1,'Mon 25 · Arrive Sendai','Free time: wander the covered Clis Road and Ichibanchō arcades and pick up kairo hand warmers and ice cleats. Gyūtan dinner.','Sendai (business hotel)'],
+  [2,'Tue 26 · Zao Snow Monsters','Train and bus up to Zao by about 10:30. Ropeway to the snow monsters, or ski them with a 4-hour pass. Free afternoon in the onsen village, with the night light-up if it runs that night.','Zao Onsen ryokan (dinner + breakfast)'],
+  [3,'Wed 27 · Yamadera → Morioka','Slow breakfast, bus down. Climb Yamadera mid-morning and have a soba lunch, then train north. In Morioka by about 16:00 with a free evening.','Morioka (business hotel)'],
+  [4,'Thu 28 · Geibikei Gorge','Morning kotatsu boat. Back in Morioka by about 14:00 for a free afternoon: castle ruins park, the riverside, cafés, jajamen.','Morioka (business hotel)'],
+  [5,'Fri 29 · Kakunodate → Tsunagi','Unhurried day in the Kakunodate samurai district. Back to Morioka mid-afternoon, then bus to Tsunagi for an early check-in and a long soak.','Tsunagi Onsen ryokan (dinner + breakfast)'],
+  [6,'Sat 30 · Fly home from Tokyo','Morning soak, bus to Morioka, Hayabusa to Tokyo (2h10), on to Haneda or Narita. All covered by the pass.','—'],
+];
+const daysEl = document.getElementById('days');
+DAYS.forEach(([d,t,desc,stay,warn]) => {
+  const el = document.createElement('div');
+  el.className = 'day'; el.style.borderColor = C(d);
+  el.innerHTML = `<h2>Day ${t}</h2><p>${desc}</p><p class="stay">★ ${stay}</p>${warn?`<p class="warn">⚠ ${warn}</p>`:''}`;
+  el.onclick = () => focusDay(d);
+  daysEl.appendChild(el);
+});
+
+const filtersEl = document.getElementById('filters');
+const btns = {};
+['All',1,2,3,4,5,6].forEach(d => {
+  const b = document.createElement('button');
+  b.textContent = d === 'All' ? 'All days' : 'Day ' + d;
+  b.onclick = () => d === 'All' ? showAll() : focusDay(d);
+  filtersEl.appendChild(b); btns[d] = b;
+});
+function setActive(k){ Object.entries(btns).forEach(([key,b]) => b.classList.toggle('active', String(key) === String(k))); }
+
+function focusDay(d){
+  Object.entries(layers).forEach(([k, arr]) => arr.forEach(l => {
+    if (+k === d) { if (!map.hasLayer(l)) l.addTo(map); } else map.removeLayer(l);
+  }));
+  const pts = layers[d].flatMap(l => l.getLatLng ? [l.getLatLng()] : l.getLatLngs());
+  map.fitBounds(L.latLngBounds(pts), { padding: [60,60], maxZoom: 11 });
+  setActive(d);
+}
+function showAll(){
+  Object.values(layers).flat().forEach(l => { if (!map.hasLayer(l)) l.addTo(map); });
+  map.fitBounds(tohokuBounds, { padding: [30,30] });
+  setActive('All');
+}
+setActive('All');
+</script>
+</body>
+</html>
